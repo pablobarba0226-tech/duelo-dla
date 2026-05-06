@@ -23,7 +23,6 @@ function getLocalIP() {
 // ─── Questions ───────────────────────────────────────────────────────────
 const ROUNDS = [
   { num:1, title:'Verdadero y Falso', pts:1, questions:[
-    { t:'b', tema:'Lectura pseudocódigo', text:"¿Qué hace este fragmento?\n\nimprimir(\"Ingrese precio:\");\nleer(precio);\ntotal = precio * 1.07;\nimprimir('Total:', total);", mono:true, ans:'Lee un precio, aplica 7% de ITBMS y muestra el total.', exp:'Estructura secuencial: entrada → proceso → salida. Multiplica por 1.07 para incluir el ITBMS.' },
     { t:'a', tema:'Identificadores',    text:'Un identificador puede comenzar con un número, siempre que vaya seguido de letras.', ans:'FALSO',     exp:'Todo identificador DEBE comenzar con una letra o guion bajo ( _ ). Nunca con un dígito.' },
     { t:'b', tema:'Estilos',            text:'El estilo camelCase se usa para nombrar variables y funciones en pseudocódigo.', ans:'VERDADERO', exp:'Ejemplo: calcularSalario, leerDatos. Primera palabra minúscula, las siguientes con mayúscula inicial.' },
     { t:'a', tema:'Constantes',         text:'Una constante puede cambiar su valor durante la ejecución del algoritmo.', ans:'FALSO',     exp:'Una constante es fija. Se declara una vez y su valor nunca cambia. Ej: const entero DIAS_SEMANA = 7;' },
@@ -57,7 +56,7 @@ const ROUNDS = [
     { t:'a', tema:'Pseudocódigo',         text:'Explica verbalmente los 3 bloques de un algoritmo y da un ejemplo de cada uno.', ans:'Constantes / Variables / Instrucciones', exp:'Bloque 1: constantes (valores fijos). Bloque 2: variables (entrada/proceso). Bloque 3: instrucciones (leer, calcular, imprimir).' },
     { t:'b', tema:'Análisis y diseño',    text:"Para 'calcular el área de un triángulo dados base y altura', da Entradas, Proceso y Salida.", ans:'E: base, altura  |  P: area = base*altura/2  |  S: area', exp:'Análisis y diseño: QUÉ se ingresa, CÓMO se calcula, QUÉ se muestra.' },
     { t:'a', tema:'Variables/Constantes', text:'¿Cuál es la diferencia entre variable y constante? Da un ejemplo de cada una.', ans:'Variable: cambia.  Constante: no cambia.', exp:'Variable: flotante precio;  Constante: const flotante IVA = 0.07' },
-
+    
   ]},
 ];
 
@@ -372,16 +371,36 @@ function resetBuzz() {
 
 // ─── Routes ──────────────────────────────────────────────────────────────
 app.get('/qr/:team', async (req, res) => {
-  const ip   = getLocalIP();
+  // Usamos el nombre de tu dominio en Railway en lugar de la IP local
+  const host = 'duelo-dla-production.up.railway.app'; 
   const team = req.params.team === 'b' ? 'b' : 'a';
-  const url  = `http://${ip}:${PORT}/student?team=${team}`;
+  
+  // Ahora el QR apunta directamente a la raíz (que configuramos para los alumnos)
+  const url  = `https://${host}/?team=${team}`; 
+  
   try {
     const qr = await QRCode.toDataURL(url, { width: 300, margin: 2 });
     res.json({ url, qr });
-  } catch { res.json({ url, qr: null }); }
+  } catch { 
+    res.json({ url, qr: null }); 
+  }
 });
-app.get('/student', (req, res) => res.sendFile(path.join(__dirname, 'public', 'student.html')));
-app.get('/',        (req, res) => res.sendFile(path.join(__dirname, 'public', 'professor.html')));
+// ─── Rutas modificadas ──────────────────────────────────────────────────
+
+// Ahora la raíz '/' envía al estudiante (ya no necesita /student)
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'student.html'));
+});
+
+// Creamos una ruta nueva y privada para el profesor
+app.get('/panel-control-secreto', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'professor.html'));
+});
+
+// Esta ruta ya no es estrictamente necesaria, pero puedes dejarla como respaldo
+app.get('/student', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'student.html'));
+});
 
 // ─── Start ───────────────────────────────────────────────────────────────
 httpServer.listen(PORT, '0.0.0.0', () => {
