@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Duelo DLA</title>
+<style>
+:root{--a:#1E90FF;--ag:rgba(30,144,255,.2);--b:#FF6B00;--bg:rgba(255,107,0,.2);--dark:#080e18;--sur:#0f1c2e;--su2:#162338;--crd:#121e30;--gld:#FFD700;--grn:#00e5a0;--wht:#f0f6ff;--mut:#4a6280;--bdr:#1e3050;--red:#EF4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--dark);color:var(--wht);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.25rem}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;transition:background .6s;z-index:0}
+body.ta::before{background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(30,144,255,.18),transparent 70%)}
+body.tb::before{background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,107,0,.18),transparent 70%)}
+body.trelay::before{background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,229,160,.15),transparent 70%)}
+
+/* screens */
+.scr{display:none;width:100%;max-width:440px;flex-direction:column;align-items:center;gap:1.1rem;position:relative;z-index:1}
+.scr.on{display:flex}
+
+/* connecting */
+.spinner{width:36px;height:36px;border:3px solid var(--bdr);border-top-color:var(--gld);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cmsg{font-size:.85rem;color:var(--mut);text-align:center}
+
+/* join */
+.logo{font-size:2.8rem;font-weight:900;text-align:center;line-height:1;letter-spacing:.04em}
+.logo span{color:var(--gld)}
+.sub{font-size:.78rem;color:var(--mut);text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:1.1rem;width:100%}
+.clbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);font-weight:700;margin-bottom:.55rem;display:block}
+.inp{width:100%;background:var(--su2);border:2px solid var(--bdr);border-radius:10px;padding:.72rem .9rem;font-size:1rem;color:var(--wht);outline:none;-webkit-appearance:none;transition:border-color .2s}
+.inp:focus{border-color:var(--gld)}
+
+/* row pills */
+.row-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.rpill{padding:.6rem .4rem;border-radius:10px;border:2px solid;cursor:pointer;text-align:center;font-size:.82rem;font-weight:700;transition:all .15s;-webkit-tap-highlight-color:transparent;user-select:none}
+.rpill:active{transform:scale(.93)}
+.rpill.a{border-color:rgba(30,144,255,.35);color:rgba(30,144,255,.7);background:transparent}
+.rpill.b{border-color:rgba(255,107,0,.35);color:rgba(255,107,0,.7);background:transparent}
+.rpill.a.sel{border-color:var(--a);color:var(--a);background:rgba(30,144,255,.14);transform:scale(1.04)}
+.rpill.b.sel{border-color:var(--b);color:var(--b);background:rgba(255,107,0,.14);transform:scale(1.04)}
+
+/* team confirm */
+.tconfirm{display:flex;align-items:center;justify-content:center;gap:.7rem;padding:.8rem 1rem;border-radius:12px;border:2px solid;font-weight:700;width:100%}
+.tconfirm.a{border-color:var(--a);background:rgba(30,144,255,.1);color:var(--a)}
+.tconfirm.b{border-color:var(--b);background:rgba(255,107,0,.1);color:var(--b)}
+.tc-icon{font-size:1.7rem}
+.tc-txt{font-size:.88rem;line-height:1.35}
+.tc-name{font-size:1.2rem;font-weight:900;display:block;letter-spacing:.05em}
+
+.bjoin{width:100%;padding:.88rem;background:var(--gld);color:var(--dark);border:none;border-radius:12px;font-size:1.1rem;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.bjoin:active{transform:scale(.97)}.bjoin:disabled{opacity:.4;cursor:not-allowed}
+
+/* waiting */
+.tbadge{width:110px;height:110px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid;animation:pulse 2.5s ease-in-out infinite}
+.tbadge.a{border-color:var(--a);background:var(--ag)}.tbadge.b{border-color:var(--b);background:var(--bg)}
+.bltr{font-size:3rem;font-weight:900;line-height:1}
+.tbadge.a .bltr{color:var(--a)}.tbadge.b .bltr{color:var(--b)}
+.bsub{font-size:.62rem;letter-spacing:.1em;color:var(--mut);font-weight:600}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.wname{font-size:1.05rem;font-weight:700;text-align:center}
+.wmsg{font-size:.86rem;color:var(--mut);text-align:center;line-height:1.5}
+
+/* question */
+.qrnd{font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);font-weight:700;text-align:center}
+.qbox{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:1.15rem;width:100%;position:relative;overflow:hidden}
+.qbox::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.qbox.a::before{background:var(--a)}.qbox.b::before{background:var(--b)}
+.qtxt{font-size:1rem;font-weight:600;line-height:1.55;white-space:pre-wrap}
+.qmono{font-family:'Courier New',monospace;font-size:.85rem;background:#0a1422;border-radius:8px;padding:.75rem;margin-top:.6rem;color:#7dd3fc;white-space:pre-wrap}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%}
+.opt{background:var(--su2);border:1px solid var(--bdr);border-radius:9px;padding:.65rem .8rem;display:flex;align-items:center;gap:.5rem}
+.oltr{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;flex-shrink:0;color:#fff}
+.otxt{font-size:.8rem;color:var(--wht)}
+
+/* buzz */
+.buzz-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:.65rem}
+.buzz-status{font-size:.8rem;font-weight:700;text-align:center;padding:.38rem .9rem;border-radius:50px;letter-spacing:.04em}
+.buzz-status.open{background:rgba(0,229,160,.12);color:var(--grn);border:1px solid var(--grn)}
+.buzz-status.locked{background:rgba(239,68,68,.1);color:var(--red);border:1px solid var(--red)}
+.buzz-status.wait{background:var(--su2);color:var(--mut);border:1px solid var(--bdr)}
+.buzz-status.cd{background:rgba(255,215,0,.1);color:var(--gld);border:1px solid var(--gld)}
+.bbuzz{width:210px;height:210px;border-radius:50%;border:none;cursor:pointer;font-size:1.25rem;font-weight:900;letter-spacing:.05em;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s;user-select:none;line-height:1.2}
+.bbuzz:active{transform:scale(.93)}
+.bbuzz.ready{background:radial-gradient(circle at 40% 35%,#22c55e,#16a34a);box-shadow:0 0 40px rgba(34,197,94,.4),0 8px 30px rgba(0,0,0,.4)}
+.bbuzz.locked{background:radial-gradient(circle at 40% 35%,#6b7280,#4b5563);box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:not-allowed;opacity:.55}
+.bbuzz.buzzed-me{background:radial-gradient(circle at 40% 35%,#f59e0b,#d97706);box-shadow:0 0 40px rgba(245,158,11,.4);animation:bpulse 1s ease-in-out infinite}
+@keyframes bpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.buzz-icon{font-size:2.7rem;line-height:1}
+.buzz-lbl{font-size:.95rem;font-weight:800;letter-spacing:.05em}
+.buzz-sub{font-size:.7rem;opacity:.8}
+.cdown{font-family:'Courier New',monospace;font-size:3.5rem;font-weight:900;color:var(--gld);text-align:center;line-height:1}
+.cdown.urg{color:var(--red);animation:cdbl .5s ease-in-out infinite}
+@keyframes cdbl{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* buzzed card */
+.buzzed-card{background:rgba(245,158,11,.1);border:2px solid #f59e0b;border-radius:14px;padding:1.25rem;width:100%;text-align:center}
+.buzzed-name-big{font-size:1.35rem;font-weight:900;color:#f59e0b;margin-bottom:.3rem;word-break:break-word}
+.buzzed-msg{font-size:.82rem;color:var(--mut)}
+
+/* result */
+.res-ans{font-size:1.35rem;font-weight:900;color:var(--grn);text-align:center;padding:.85rem;background:rgba(0,229,160,.1);border-radius:12px;border:1px solid rgba(0,229,160,.3);width:100%}
+.res-exp{font-size:.82rem;color:#a0bdd4;line-height:1.6;padding:.82rem;background:var(--sur);border-radius:10px;border-left:3px solid var(--gld);width:100%}
+.res-exp strong{color:var(--gld);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:.28rem}
+
+/* ── RELAY SCREEN ── */
+.relay-scr-inner{width:100%;display:flex;flex-direction:column;gap:.75rem;height:calc(100vh - 2.5rem);overflow:hidden}
+.relay-header{display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.relay-title-sm{font-family:'Georgia',serif;font-size:1.6rem;font-weight:900;color:var(--grn);letter-spacing:.04em}
+.relay-timer-sm{font-family:'Courier New',monospace;font-size:1.4rem;font-weight:900;color:var(--gld)}
+.relay-timer-sm.urg{color:var(--red);animation:cdbl .5s ease-in-out infinite}
+.relay-row-label{font-size:.78rem;color:var(--mut);text-align:center}
+.relay-prob-wrap{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.65rem}
+.relay-enunc{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:.9rem;font-size:.88rem;line-height:1.6;color:var(--wht);border-left:3px solid var(--gld)}
+.relay-etapa{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;background:var(--crd);border-radius:8px;border-left:3px solid var(--bdr)}
+.ret-n{font-family:'Courier New',monospace;font-size:.9rem;color:var(--mut);min-width:1.3ch;flex-shrink:0}
+.ret-txt{font-size:.8rem;color:var(--wht);line-height:1.45}
+.ret-txt strong{color:var(--gld)}
+
+/* relay waiting / end */
+.relay-wait-msg{text-align:center;padding:1.5rem;background:var(--sur);border:1px solid var(--bdr);border-radius:14px;width:100%}
+.rw-icon{font-size:2.5rem;margin-bottom:.5rem}
+.rw-txt{font-size:.88rem;color:var(--mut);line-height:1.6}
+.relay-end-msg{text-align:center;padding:1.5rem;border-radius:16px;border:2px solid;width:100%}
+.relay-end-msg.win{border-color:var(--gld);background:rgba(255,215,0,.08)}
+.relay-end-msg.lose{border-color:var(--mut);background:var(--su2)}
+.relay-end-msg.draw{border-color:var(--grn);background:rgba(0,229,160,.06)}
+.rem-title{font-family:'Georgia',serif;font-size:1.5rem;font-weight:900;margin-bottom:.5rem;line-height:1.2}
+.rem-pts{font-size:.88rem;line-height:1.6;color:var(--mut);margin-top:.5rem}
+</style>
+</head>
+<body>
+
+<!-- CONNECTING -->
+<div class="scr on" id="scr-conn"><div class="spinner"></div><p class="cmsg">Conectando…</p></div>
+
+<!-- JOIN -->
+<div class="scr" id="scr-join">
+  <div class="logo">DUELO<br><span>DLA</span></div>
+  <p class="sub">Desarrollo Lógico y Algoritmos</p>
+  <div class="card">
+    <span class="clbl">Tu nombre completo</span>
+    <input class="inp" id="inp-name" placeholder="Ej: Juan Pérez" maxlength="40" autocomplete="off">
+  </div>
+  <div class="card">
+    <span class="clbl">¿En qué fila estás?</span>
+    <p style="font-size:.7rem;color:var(--mut);margin-bottom:.65rem">Filas 1–3 → Equipo A &nbsp;|&nbsp; Filas 4–6 → Equipo B</p>
+    <div class="row-grid">
+      <div class="rpill a" data-row="1">Fila 1</div>
+      <div class="rpill a" data-row="2">Fila 2</div>
+      <div class="rpill a" data-row="3">Fila 3</div>
+      <div class="rpill b" data-row="4">Fila 4</div>
+      <div class="rpill b" data-row="5">Fila 5</div>
+      <div class="rpill b" data-row="6">Fila 6</div>
+    </div>
+  </div>
+  <div id="team-confirm-wrap" style="display:none;width:100%"></div>
+  <button class="bjoin" id="bjoin" disabled>UNIRSE AL DUELO</button>
+</div>
+
+<!-- WAITING -->
+<div class="scr" id="scr-wait">
+  <div class="tbadge" id="wb"><span class="bltr" id="wltr">A</span><span class="bsub" id="wteam">EQUIPO A</span></div>
+  <div class="wname" id="wname">—</div>
+  <p class="wmsg">Esperando la<br>siguiente pregunta…</p>
+</div>
+
+<!-- QUESTION -->
+<div class="scr" id="scr-q">
+  <div class="qrnd" id="qrnd">Ronda 1</div>
+  <div class="qbox" id="qbox"><div class="qtxt" id="qtxt"></div><div class="qmono" id="qmono" style="display:none"></div></div>
+  <div class="opts" id="qopts" style="display:none"></div>
+  <div class="buzz-wrap" id="buzz-wrap">
+    <div class="buzz-status wait" id="buzz-status">—</div>
+    <button class="bbuzz locked" id="bbuzz">
+      <span class="buzz-icon">🔔</span>
+      <span class="buzz-lbl">LEVANTAR MANO</span>
+      <span class="buzz-sub" id="bbuzz-sub"></span>
+    </button>
+    <div class="cdown" id="cdown" style="display:none">10</div>
+  </div>
+</div>
+
+<!-- BUZZED DISPLAY -->
+<div class="scr" id="scr-buzzed">
+  <div class="qrnd" id="br-rnd">Ronda 1</div>
+  <div class="buzzed-card">
+    <div class="buzzed-name-big" id="bname">—</div>
+    <div class="buzzed-msg">¡Tiene la palabra!<br>Esperando la decisión del profesor…</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="scr" id="scr-res">
+  <div class="qrnd" id="rr-rnd">Ronda 1</div>
+  <div class="res-ans" id="rans"></div>
+  <div class="res-exp"><strong>💡 Explicación</strong><span id="rexp"></span></div>
+  <p class="wmsg" style="margin-top:.25rem">Esperando la siguiente pregunta…</p>
+</div>
+
+<!-- RELAY -->
+<div class="scr" id="scr-relay" style="height:100%;overflow:hidden">
+  <div class="relay-scr-inner">
+    <div class="relay-header">
+      <div class="relay-title-sm">🏃 RELAY</div>
+      <div class="relay-timer-sm" id="relay-timer-sm">10:00</div>
+    </div>
+    <div class="relay-row-label" id="relay-row-label">Fila — | Problema —</div>
+    <div class="relay-prob-wrap" id="relay-prob-wrap">
+      <!-- populated when relay starts -->
+    </div>
+  </div>
+</div>
+
+<!-- RELAY END -->
+<div class="scr" id="scr-relay-end">
+  <div class="relay-end-msg" id="relay-end-msg">
+    <div class="rem-title" id="rem-title">—</div>
+    <div class="rem-pts" id="rem-pts"></div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+var socket = io();
+var myTeam=null, myName='', myRow=null, joined=false;
+var teams={a:{name:'EQUIPO A',color:'#1E90FF'},b:{name:'EQUIPO B',color:'#FF6B00'}};
+var urlTeam=new URLSearchParams(location.search).get('team');
+var urlRow=new URLSearchParams(location.search).get('row');
+
+var RELAY_PROBLEMS=[
+  {num:1,title:'Comisión de Ventas',row:1,team:'a',enunc:'Un vendedor recibe un salario base fijo de $500.00 y una comisión del 8% sobre el total de sus ventas semanales. Calcular y mostrar el salario base, la comisión obtenida y el salario total a recibir.',etapas:['Identificar las <strong>Entradas</strong>: ¿qué datos se necesitan conocer?','Identificar el <strong>Proceso</strong>: ¿qué operaciones o fórmulas se usan?','Identificar las <strong>Salidas</strong> y completar la tabla E/P/S completa.','Declarar las <strong>variables</strong> con su tipo de dato correcto en camelCase.','Declarar las <strong>constantes</strong> con su tipo de dato correcto en UPPERCASE.','Escribir las <strong>expresiones de asignación</strong> del proceso en formato algorítmico.']},
+  {num:2,title:'Factura con ITBMS',row:2,team:'a',enunc:'Un cliente compra una cantidad determinada de unidades de un producto. Se conoce el precio unitario. Calcular el subtotal (precio × cantidad), aplicar el ITBMS del 7% y mostrar el subtotal, el monto del ITBMS y el total a pagar.',etapas:['Identificar las <strong>Entradas</strong>: ¿qué datos se necesitan conocer?','Identificar el <strong>Proceso</strong>: ¿qué operaciones o fórmulas se usan?','Identificar las <strong>Salidas</strong> y completar la tabla E/P/S completa.','Declarar las <strong>variables</strong> con su tipo de dato correcto en camelCase.','Declarar las <strong>constantes</strong> con su tipo de dato correcto en UPPERCASE.','Escribir las <strong>expresiones de asignación</strong> del proceso en formato algorítmico.']},
+  {num:3,title:'Área y Perímetro del Círculo',row:3,team:'a',enunc:'Dado el radio de un círculo, calcular su área (A = π × r²) y su circunferencia (C = 2 × π × r). Usar π = 3.14159 como constante. Mostrar el radio, el área y la circunferencia.',etapas:['Identificar las <strong>Entradas</strong>: ¿qué datos se necesitan conocer?','Identificar el <strong>Proceso</strong>: ¿qué operaciones o fórmulas se usan?','Identificar las <strong>Salidas</strong> y completar la tabla E/P/S completa.','Declarar las <strong>variables</strong> con su tipo de dato correcto en camelCase.','Declarar las <strong>constantes</strong> con su tipo de dato correcto en UPPERCASE.','Escribir las <strong>expresiones de asignación</strong> del proceso en formato algorítmico.']},
+  {num:4,title:'Conversión de Temperatura',row:4,team:'b',enunc:'Dado un valor en grados Celsius, convertirlo a Fahrenheit (F = C × 9/5 + 32) y a Kelvin (K = C + 273.15). Mostrar los tres valores con sus unidades.',etapas:['Identificar las <strong>Entradas</strong>: ¿qué datos se necesitan conocer?','Identificar el <strong>Proceso</strong>: ¿qué operaciones o fórmulas se usan?','Identificar las <strong>Salidas</strong> y completar la tabla E/P/S completa.','Declarar las <strong>variables</strong> con su tipo de dato correcto en camelCase.','Declarar las <strong>constantes</strong> con su tipo de dato correcto en UPPERCASE.','Escribir las <strong>expresiones de asignación</strong> del proceso en formato algorítmico.']},
+  {num:5,title:'Salario Neto con Deducciones',row:5,team:'b',enunc:'Un empleado trabaja por horas. Se conoce su tarifa por hora y las horas trabajadas. Calcular el salario bruto (tarifa × horas), aplicar CSS 9.75% e ISR 10%. Mostrar bruto, deducciones y neto.',etapas:['Identificar las <strong>Entradas</strong>: ¿qué datos se necesitan conocer?','Identificar el <strong>Proceso</strong>: ¿qué operaciones o fórmulas se usan?','Identificar las <strong>Salidas</strong> y completar la tabla E/P/S completa.','Declarar las <strong>variables</strong> con su tipo de dato correcto en camelCase.','Declarar las <strong>constantes</strong> con su tipo de dato correcto en UPPERCASE.','Escribir las <strong>expresiones de asignación</strong> del proceso en formato algorítmico.']},
+  {num:6,title:'Costo de Pintura',row:6,team:'b',enunc:'Se desea pintar una pared rectangular. Se conocen el ancho y el alto en metros. Cada litro cubre 5 m² y cuesta $12.50. Calcular el área, los litros necesarios (redondeados hacia arriba) y el costo total.',etapas:['Identificar las <strong>Entradas</strong>: ¿qué datos se necesitan conocer?','Identificar el <strong>Proceso</strong>: ¿qué operaciones o fórmulas se usan?','Identificar las <strong>Salidas</strong> y completar la tabla E/P/S completa.','Declarar las <strong>variables</strong> con su tipo de dato correcto en camelCase.','Declarar las <strong>constantes</strong> con su tipo de dato correcto en UPPERCASE.','Escribir las <strong>expresiones de asignación</strong> del proceso en formato algorítmico.']}
+];
+var ETAPA_COLORS=['#1E90FF','#FF6B00','#00e5a0','#FFD700','#A855F7','#FF4D8F'];
+
+function G(id){return document.getElementById(id);}
+function show(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on')});G(id).classList.add('on');}
+
+// ── ROW SELECTION ─────────────────────────────────────────────────────
+document.querySelectorAll('.rpill').forEach(function(p){
+  p.addEventListener('click',function(){
+    var r=parseInt(p.dataset.row);
+    myRow=r;
+    myTeam=(r<=3)?'a':'b';
+    document.querySelectorAll('.rpill').forEach(function(x){x.classList.remove('sel');});
+    p.classList.add('sel');
+    // show team confirm
+    var wrap=G('team-confirm-wrap');
+    wrap.style.display='block';
+    wrap.innerHTML='<div class="tconfirm '+myTeam+'"><span class="tc-icon">'+(myTeam==='a'?'🔵':'🟠')+'</span><div class="tc-txt">Equipo asignado:<span class="tc-name">'+teams[myTeam].name+'</span></div></div>';
+    document.body.className='t'+myTeam;
+    validate();
+  });
+});
+
+G('inp-name').addEventListener('input',validate);
+
+function validate(){
+  G('bjoin').disabled=!(G('inp-name').value.trim().length>=2&&myRow);
+}
+
+G('bjoin').addEventListener('click',function(){
+  myName=G('inp-name').value.trim();
+  if(!myName||!myRow) return;
+  socket.emit('join',{name:myName,team:myTeam,row:myRow});
+  joined=true;
+  G('wb').className='tbadge '+myTeam;
+  G('wltr').textContent=teams[myTeam].name.charAt(0);
+  G('wteam').textContent=teams[myTeam].name;
+  G('wname').textContent=myName;
+  document.body.className='t'+myTeam;
+  show('scr-wait');
+});
+
+// ── SOCKET ────────────────────────────────────────────────────────────
+socket.on('connect',function(){
+  if(joined&&myName&&myTeam){
+    socket.emit('join',{name:myName,team:myTeam,row:myRow});
+    // restore screen based on last known phase
+  } else {
+    show('scr-join');
+    if(urlRow) setTimeout(function(){
+      var p=document.querySelector('.rpill[data-row="'+urlRow+'"]');
+      if(p) p.click();
+    },100);
+    else if(urlTeam==='a') setTimeout(function(){var p=document.querySelector('.rpill[data-row="1"]');if(p)p.click();},100);
+    else if(urlTeam==='b') setTimeout(function(){var p=document.querySelector('.rpill[data-row="4"]');if(p)p.click();},100);
+  }
+});
+
+socket.on('disconnect',function(){joined=false;show('scr-conn');});
+
+socket.on('teamsUpdated',function(t){
+  teams=t;
+  if(myTeam){
+    G('wteam').textContent=t[myTeam].name;
+    G('wltr').textContent=t[myTeam].name.charAt(0);
+  }
+  // refresh team confirm if on join screen
+  if(myRow){
+    var wrap=G('team-confirm-wrap');
+    if(wrap.style.display!=='none'){
+      wrap.innerHTML='<div class="tconfirm '+myTeam+'"><span class="tc-icon">'+(myTeam==='a'?'🔵':'🟠')+'</span><div class="tc-txt">Equipo asignado:<span class="tc-name">'+teams[myTeam].name+'</span></div></div>';
+    }
+  }
+});
+
+socket.on('joined',function(d){teams=d.teams||teams;});
+
+socket.on('state',function(s){
+  teams=s.teams||teams;
+  if(!joined) return;
+
+  if(s.relayActive && s.phase==='relay'){
+    showRelayScreen(s.relaySecsLeft);
+    return;
+  }
+  if(s.phase==='relay-end'){ return; } // handled by relayEnd event
+
+  if(s.phase==='question'){
+    renderQuestion(s);
+  } else if(s.phase==='reveal'){
+    renderResult(s.question);
+  } else if(s.phase==='end-duelo'){
+    // Show waiting screen with relay coming message
+    G('wname').textContent=myName;
+    G('wmsg').innerHTML='¡Duelo terminado!<br>Espera el inicio del <strong style="color:var(--grn)">Relay</strong>…';
+    show('scr-wait');
+  } else if(s.phase==='relay-intro'){
+    G('wmsg').innerHTML='El profesor va a iniciar el Relay.<br>¡Prepárate!';
+    show('scr-wait');
+  } else if(s.phase==='roundbanner'||s.phase==='lobby'){
+    show('scr-wait');
+  }
+});
+
+socket.on('relayTick',function(secs){
+  var el=G('relay-timer-sm');
+  if(!el) return;
+  var m=Math.floor(secs/60),sec=secs%60;
+  el.textContent=(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+  el.className='relay-timer-sm'+(secs<=60?' urg':'');
+  if(!G('scr-relay').classList.contains('on')&&joined){
+    showRelayScreen(secs);
+  }
+});
+
+socket.on('relayEnd',function(data){
+  if(!joined) return;
+  var winner=data.winner;
+  var msg=G('relay-end-msg'), title=G('rem-title'), pts=G('rem-pts');
+  if(winner===myTeam){
+    msg.className='relay-end-msg win';
+    title.innerHTML='🏆 ¡GANARON!';
+    pts.innerHTML='¡Felicitaciones, <strong>'+teams[myTeam].name+'</strong>!<br>Tienen <strong style="color:var(--gld);font-size:1.2em">+5 puntos extra</strong><br>en el examen del viernes.';
+  } else if(!winner||winner==='draw'){
+    msg.className='relay-end-msg draw';
+    title.innerHTML='🤝 EMPATE';
+    pts.innerHTML='¡Buen trabajo! Los puntos extra se asignarán a criterio del profesor.';
+  } else {
+    msg.className='relay-end-msg lose';
+    title.innerHTML='😤 ¡A MEJORAR!';
+    pts.innerHTML='Esta vez ganó el equipo contrario.<br>¡Dalo todo en la próxima oportunidad!';
+  }
+  show('scr-relay-end');
+});
+
+// ── QUESTION RENDER ───────────────────────────────────────────────────
+function renderQuestion(s){
+  var q=s.question; if(!q) return;
+  G('qrnd').textContent='Ronda '+q.rondaNum+' · '+q.rondaTitle;
+  var main=q.text,mono='';
+  if(q.mono&&q.text.indexOf('\n\n')!==-1){var p=q.text.split('\n\n');main=p[0];mono=p.slice(1).join('\n');}
+  G('qtxt').textContent=main;
+  var me=G('qmono');
+  if(mono){me.innerHTML=mono;me.style.display='block';}else me.style.display='none';
+  G('qbox').className='qbox '+(q.t||'a');
+  var oe=G('qopts');
+  if(q.opts&&q.opts.length){
+    oe.style.display='grid';
+    oe.innerHTML=q.opts.map(function(op,i){
+      return '<div class="opt"><div class="oltr" style="background:'+(myTeam==='a'?teams.a.color:teams.b.color)+'">'+String.fromCharCode(65+i)+'</div><div class="otxt">'+op+'</div></div>';
+    }).join('');
+  } else oe.style.display='none';
+
+  var buzz=s.buzz||{active:false,buzzed:null,lockTeam:null,countdown:0,failed:[]};
+  if(buzz.buzzed&&buzz.buzzed.name){
+    G('br-rnd').textContent='Ronda '+q.rondaNum;
+    G('bname').textContent=buzz.buzzed.name+' ('+teams[buzz.buzzed.team].name+')';
+    show('scr-buzzed'); return;
+  }
+  show('scr-q');
+  renderBuzzUI(buzz);
+}
+
+function renderBuzzUI(buzz){
+  if(!buzz) buzz={active:false,buzzed:null,lockTeam:null,countdown:0,failed:[]};
+  var failed=buzz.failed||[];
+  var btn=G('bbuzz'),st=G('buzz-status'),cd=G('cdown');
+  var isLocked=(buzz.lockTeam===myTeam)||failed.indexOf(myTeam)!==-1;
+  var canBuzz=buzz.active&&!isLocked;
+  cd.style.display='none';
+
+  if(!buzz.active&&!buzz.buzzed){
+    st.className='buzz-status wait';st.textContent='Esperando…';
+    btn.className='bbuzz locked';G('bbuzz-sub').textContent='';
+  } else if(isLocked&&buzz.active&&buzz.countdown>0){
+    st.className='buzz-status cd';st.textContent='⏳ ¡Roba el punto!';
+    cd.style.display='block';cd.className='cdown'+(buzz.countdown<=3?' urg':'');cd.textContent=buzz.countdown;
+    btn.className='bbuzz locked';G('bbuzz-sub').textContent='Tu equipo no puede responder';
+  } else if(canBuzz){
+    st.className='buzz-status open';st.textContent='🟢 ¡Levanta la mano!';
+    if(buzz.countdown>0){cd.style.display='block';cd.className='cdown'+(buzz.countdown<=3?' urg':'');cd.textContent=buzz.countdown;}
+    btn.className='bbuzz ready';G('bbuzz-sub').textContent='Toca para responder';
+  } else if(isLocked){
+    st.className='buzz-status locked';st.textContent='🔒 Tu equipo no puede responder';
+    btn.className='bbuzz locked';G('bbuzz-sub').textContent='';
+  }
+}
+
+G('bbuzz').addEventListener('click',function(){
+  if(G('bbuzz').classList.contains('locked')) return;
+  socket.emit('buzz');
+  G('bbuzz').className='bbuzz locked';
+  G('bbuzz-sub').textContent='';
+});
+
+function renderResult(q){
+  if(!q) return;
+  G('rr-rnd').textContent='Ronda '+(q.rondaNum||'');
+  G('rans').textContent=q.ans;
+  G('rexp').textContent=q.exp;
+  show('scr-res');
+}
+
+// ── RELAY SCREEN ──────────────────────────────────────────────────────
+function showRelayScreen(secsLeft){
+  if(!myRow) return;
+  document.body.className='trelay';
+  // Find my problem
+  var prob=null;
+  for(var i=0;i<RELAY_PROBLEMS.length;i++){
+    if(RELAY_PROBLEMS[i].row===myRow){prob=RELAY_PROBLEMS[i];break;}
+  }
+  if(!prob) return;
+
+  // Update timer
+  var m=Math.floor(secsLeft/60),s=secsLeft%60;
+  G('relay-timer-sm').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  G('relay-timer-sm').className='relay-timer-sm'+(secsLeft<=60?' urg':'');
+  G('relay-row-label').textContent='Fila '+myRow+' — Problema '+prob.num+': '+prob.title;
+
+  // Build problem content
+  var wrap=G('relay-prob-wrap');
+  var html='<div class="relay-enunc">'+prob.enunc+'</div>';
+  for(var j=0;j<prob.etapas.length;j++){
+    html+='<div class="relay-etapa" style="border-left-color:'+ETAPA_COLORS[j]+'">'+
+      '<span class="ret-n">'+(j+1)+'</span>'+
+      '<span class="ret-txt"><strong style="color:'+ETAPA_COLORS[j]+'">Est. '+(j+1)+':</strong> '+prob.etapas[j]+'</span>'+
+    '</div>';
+  }
+  wrap.innerHTML=html;
+  show('scr-relay');
+}
+</script>
+</body>
+</html>

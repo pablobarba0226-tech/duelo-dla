@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Duelo DLA — Profesor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#1E90FF;--ag:rgba(30,144,255,.22);--b:#FF6B00;--bg:rgba(255,107,0,.22);--dark:#080e18;--sur:#0f1c2e;--su2:#162338;--crd:#121e30;--gld:#FFD700;--grn:#00e5a0;--red:#EF4444;--wht:#f0f6ff;--mut:#4a6280;--bdr:#1e3050}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--wht);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;padding:.55rem 1rem;background:var(--sur);border-bottom:1px solid var(--bdr);gap:.75rem;flex-shrink:0;z-index:50}
+.sp{display:flex;align-items:center;gap:.4rem;flex:1;position:relative}
+.sp.r{justify-content:flex-end}
+.sw{display:flex;align-items:center;gap:.35rem}
+.snum{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;min-width:2ch;text-align:center;transition:transform .3s,text-shadow .3s}
+.snum.a{color:var(--a)}.snum.b{color:var(--b)}
+.sbtns{display:flex;flex-direction:column;gap:3px}
+.sbtn{width:26px;height:20px;border:none;border-radius:4px;cursor:pointer;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.sbtn:hover{transform:scale(1.15)}.sbtn:active{transform:scale(.9)}
+.sbtn.up{color:#fff}.sbtn.dn{background:var(--mut);color:#fff;opacity:.7}
+.tname{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.07em;background:transparent;border:none;border-bottom:2px solid transparent;outline:none;width:88px;cursor:pointer;caret-color:var(--gld);padding:0;transition:border-color .2s}
+.tname.a{color:var(--a)}.tname.b{color:var(--b);text-align:right}
+.tname:focus{border-bottom-color:var(--gld)}
+.pbtn{background:none;border:none;cursor:pointer;font-size:.82rem;opacity:.4;transition:opacity .2s;padding:0 2px}
+.pbtn:hover{opacity:1}
+.tctr{flex:0 0 auto;text-align:center}
+.rind{font-family:'Bebas Neue',sans-serif;font-size:.8rem;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.pdots{display:flex;gap:3px;justify-content:center;margin-top:3px;flex-wrap:wrap;max-width:200px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bdr);transition:background .3s}
+.dot.cur{background:var(--gld);animation:dp 1s ease-in-out infinite}
+@keyframes dp{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+/* color picker */
+.cpop{display:none;position:absolute;top:50px;background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:.55rem;z-index:300;box-shadow:0 8px 30px rgba(0,0,0,.6);flex-wrap:wrap;gap:5px;width:164px}
+.cpop.open{display:flex}.cpop.l{left:0}.cpop.r{right:0}
+.csw{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s}
+.csw:hover{transform:scale(1.2)}.csw.on{border-color:#fff}
+
+/* LAYOUT */
+.main{flex:1;display:flex;overflow:hidden}
+.lpanel{width:250px;flex-shrink:0;background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden}
+.cpanel{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.rpanel{width:220px;flex-shrink:0;background:var(--sur);border-left:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden}
+.ptitle{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:.12em;color:var(--mut);padding:.6rem .9rem .35rem;text-transform:uppercase;border-bottom:1px solid var(--bdr);flex-shrink:0}
+
+/* QR */
+.qrsec{padding:.65rem;border-bottom:1px solid var(--bdr);flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.qrtabs{display:flex;gap:.4rem;width:100%}
+.qrtab{flex:1;padding:.3rem .5rem;background:var(--su2);border:1px solid var(--bdr);border-radius:6px;font-family:'Bebas Neue',sans-serif;font-size:.8rem;letter-spacing:.07em;cursor:pointer;transition:all .15s;text-align:center}
+.qrtab.a.active{border-color:var(--a);color:var(--a);background:rgba(30,144,255,.12)}
+.qrtab.b.active{border-color:var(--b);color:var(--b);background:rgba(255,107,0,.12)}
+.qrtab.a{color:var(--mut)}.qrtab.b{color:var(--mut)}
+.qrimg{width:130px;height:130px;border-radius:10px;background:var(--su2);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--mut);overflow:hidden;cursor:zoom-in;transition:transform .15s}
+.qrimg:hover{transform:scale(1.04)}
+.qrimg img{width:130px;height:130px;border-radius:8px}
+.qrurl{font-size:.55rem;color:var(--mut);word-break:break-all;text-align:center;max-width:220px}
+/* QR Zoom overlay */
+.qrzoom{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:1rem;cursor:zoom-out}
+.qrzoom.on{display:flex;animation:fi .2s ease}
+.qrzoom img{width:min(85vw,500px);height:min(85vw,500px);border-radius:16px}
+.qrzoom-label{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.1em}
+.qrzoom-url{font-size:.8rem;color:#aaa;word-break:break-all;text-align:center;max-width:420px}
+.scount{font-family:'Bebas Neue',sans-serif;font-size:.82rem;color:var(--mut);padding:.3rem .9rem;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.slist{flex:1;overflow-y:auto;padding:.4rem}
+.sitem{display:flex;align-items:center;gap:.45rem;padding:.3rem .45rem;border-radius:6px;font-size:.75rem;margin-bottom:2px}
+.sitem:hover{background:var(--su2)}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sdot.a{background:var(--a)}.sdot.b{background:var(--b)}
+.sname{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* CENTER */
+.garea{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:1.1rem;overflow-y:auto;position:relative}
+.garea::before{content:'';position:absolute;inset:0;pointer-events:none;transition:background .5s}
+.garea.ta::before{background:radial-gradient(ellipse 65% 55% at 15% 50%,var(--ag),transparent 70%)}
+.garea.tb::before{background:radial-gradient(ellipse 65% 55% at 85% 50%,var(--bg),transparent 70%)}
+.qcard{width:100%;max-width:780px;position:relative;z-index:1}
+
+/* round banner */
+.rbanner{text-align:center;padding:1.8rem 1rem}
+.rnum{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4.5rem);letter-spacing:.1em;color:var(--gld);text-shadow:0 0 40px rgba(255,215,0,.4)}
+.rtitle{font-size:.92rem;color:var(--mut);margin-top:.3rem}
+.rpts{display:inline-block;margin-top:.75rem;background:var(--su2);border:1px solid var(--bdr);border-radius:50px;padding:.28rem 1rem;font-size:.78rem;color:var(--gld);font-weight:600}
+
+/* question */
+.tchip{display:inline-flex;align-items:center;gap:.4rem;padding:.28rem .82rem;border-radius:50px;font-size:.75rem;font-weight:700;letter-spacing:.05em;margin-bottom:.65rem}
+.tchip.a{background:var(--ag);color:var(--a);border:1px solid var(--a)}
+.tchip.b{background:var(--bg);color:var(--b);border:1px solid var(--b)}
+.tdot{width:6px;height:6px;border-radius:50%;animation:dp 1s infinite}
+.tchip.a .tdot{background:var(--a)}.tchip.b .tdot{background:var(--b)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.qtema{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:600}
+.qptsb{font-family:'Bebas Neue',sans-serif;font-size:.88rem;padding:.14rem .62rem;border-radius:50px;background:var(--su2);color:var(--gld);border:1px solid #3a4a20}
+.qbox{background:var(--crd);border:1px solid var(--bdr);border-radius:14px;padding:1.4rem;margin-bottom:.8rem;position:relative;overflow:hidden}
+.qbox::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.qbox.a::before{background:var(--a)}.qbox.b::before{background:var(--b)}
+.qtxt{font-size:clamp(.9rem,1.6vw,1.25rem);font-weight:600;line-height:1.5;white-space:pre-wrap}
+.qmono{font-family:'JetBrains Mono',monospace;font-size:clamp(.75rem,1.2vw,.88rem);background:#0a1422;border-radius:8px;padding:.75rem;margin-top:.6rem;color:#7dd3fc;white-space:pre-wrap}
+.optg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.8rem}
+.opt{background:var(--su2);border:1px solid var(--bdr);border-radius:9px;padding:.65rem .85rem;display:flex;align-items:center;gap:.5rem}
+.oltr{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.88rem;flex-shrink:0;color:#fff}
+.otxt{font-size:.8rem;font-family:'JetBrains Mono',monospace;color:var(--wht)}
+
+/* BUZZ PANEL (right panel during question) */
+.buzz-panel{padding:.75rem;display:flex;flex-direction:column;gap:.75rem;flex:1;overflow-y:auto}
+
+/* Big buzzed display */
+.buzzed-display{background:rgba(245,158,11,.1);border:2px solid #f59e0b;border-radius:14px;padding:1rem;text-align:center}
+.buzzed-name{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.06em;color:#f59e0b;word-break:break-word}
+.buzzed-team{font-size:.75rem;font-weight:700;letter-spacing:.06em;margin-top:.2rem}
+.buzzed-team.a{color:var(--a)}.buzzed-team.b{color:var(--b)}
+
+/* verdict buttons */
+.verdict-btns{display:flex;flex-direction:column;gap:.55rem}
+.vbtn{width:100%;padding:.85rem;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .15s;letter-spacing:.03em}
+.vbtn:hover{transform:translateY(-1px)}.vbtn:active{transform:translateY(0)}
+.vbtn.correct{background:var(--grn);color:var(--dark)}
+.vbtn.incorrect{background:var(--red);color:#fff}
+
+/* countdown ring */
+.cdown-wrap{text-align:center}
+.cdown-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:700;margin-bottom:.3rem}
+.cdown-num{font-family:'Bebas Neue',sans-serif;font-size:3rem;line-height:1;color:var(--gld)}
+.cdown-num.urgent{color:var(--red);animation:cdblink .5s ease-in-out infinite}
+@keyframes cdblink{0%,100%{opacity:1}50%{opacity:.3}}
+.cdown-msg{font-size:.75rem;color:var(--mut);margin-top:.3rem}
+
+/* buzz status badge */
+.buzz-badge{text-align:center;padding:.5rem;border-radius:10px;font-size:.78rem;font-weight:700;letter-spacing:.04em}
+.buzz-badge.open{background:rgba(0,229,160,.12);color:var(--grn);border:1px solid var(--grn)}
+.buzz-badge.locked{background:rgba(239,68,68,.1);color:var(--red);border:1px solid var(--red)}
+.buzz-badge.wait{background:var(--su2);color:var(--mut);border:1px solid var(--bdr)}
+.buzz-badge.done{background:rgba(100,100,100,.1);color:var(--mut);border:1px solid var(--bdr)}
+
+/* failed list */
+.failed-list{font-size:.72rem;color:var(--mut);text-align:center}
+
+/* ACTION BAR */
+.abar{flex-shrink:0;padding:.6rem .9rem;background:var(--sur);border-top:1px solid var(--bdr);display:flex;gap:.5rem;justify-content:center}
+.btn{font-family:'DM Sans',sans-serif;font-weight:700;font-size:.85rem;padding:.62rem 1.5rem;border-radius:50px;border:none;cursor:pointer;transition:all .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}
+.bgrn{background:var(--grn);color:var(--dark)}
+.bdim{background:var(--su2);color:var(--wht);border:1px solid var(--bdr)}
+.bdim:hover{border-color:var(--mut)}
+.bskip{background:rgba(100,100,100,.2);color:var(--mut);border:1px solid var(--bdr);font-size:.78rem;padding:.5rem 1.2rem}
+
+/* answer overlay */
+.aov{display:none;position:fixed;inset:0;background:rgba(8,14,24,.92);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center;padding:1.25rem}
+.aov.on{display:flex;animation:fi .22s ease}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.acrd{width:100%;max-width:760px;background:var(--sur);border-radius:20px;border:1px solid var(--bdr);overflow:hidden}
+.ahdr{background:linear-gradient(90deg,#0a2010,#0d2818);border-bottom:1px solid #1a4020;padding:.85rem 1.3rem;display:flex;align-items:center;gap:.55rem}
+.albl{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.15em;color:var(--grn)}
+.abdy{padding:1.2rem}
+.aecho{font-size:.8rem;color:var(--mut);font-style:italic;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--bdr);white-space:pre-wrap}
+.aval{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.4rem,2.5vw,2.2rem);color:var(--grn);letter-spacing:.04em;margin-bottom:.9rem;line-height:1.2}
+.aexp{background:var(--crd);border-left:3px solid var(--gld);border-radius:0 10px 10px 0;padding:.8rem 1rem}
+.axlbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gld);font-weight:700;margin-bottom:.3rem}
+.axtxt{font-size:.85rem;color:#a0bdd4;line-height:1.6}
+.aftr{padding:.9rem 1.3rem;border-top:1px solid var(--bdr);display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap}
+
+/* lobby/end */
+.lcenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;gap:1.25rem;position:relative}
+.lcenter::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 50% at 20% 50%,var(--ag),transparent 70%),radial-gradient(ellipse 55% 50% at 80% 50%,var(--bg),transparent 70%);pointer-events:none}
+.lcenter>*{position:relative;z-index:1}
+.bigtitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.8rem,7vw,6rem);letter-spacing:.08em;line-height:.9}
+.bigtitle span{color:var(--gld)}
+.connbadge{background:var(--su2);border:1px solid var(--bdr);border-radius:50px;padding:.38rem 1.1rem;font-size:.82rem;color:var(--mut)}
+.connbadge span{color:var(--grn);font-weight:700}
+
+/* confetti */
+.cf{position:fixed;width:10px;height:14px;border-radius:2px;top:-20px;animation:cfall linear forwards;pointer-events:none;z-index:10000}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="sp" id="panel-a">
+    <div class="sw">
+      <div class="sbtns"><button class="sbtn up" id="ubtn-a">＋</button><button class="sbtn dn" id="dbtn-a">－</button></div>
+      <div class="snum a" id="snum-a">0</div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <input class="tname a" id="tname-a" value="EQUIPO A" maxlength="12" oninput="onName('a')" onblur="sendTeams()">
+        <button class="pbtn" onclick="togPicker('a')">🎨</button>
+      </div>
+    </div>
+    <div class="cpop l" id="cpop-a"></div>
+  </div>
+  <div class="tctr">
+    <div class="rind" id="rind">Esperando inicio</div>
+    <div class="pdots" id="pdots"></div>
+  </div>
+  <div class="sp r" id="panel-b">
+    <div class="sw">
+      <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end">
+        <input class="tname b" id="tname-b" value="EQUIPO B" maxlength="12" oninput="onName('b')" onblur="sendTeams()">
+        <button class="pbtn" onclick="togPicker('b')">🎨</button>
+      </div>
+      <div class="snum b" id="snum-b">0</div>
+      <div class="sbtns"><button class="sbtn up" id="ubtn-b">＋</button><button class="sbtn dn" id="dbtn-b">－</button></div>
+    </div>
+    <div class="cpop r" id="cpop-b"></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="lpanel">
+    <div class="ptitle">QR de acceso</div>
+    <div class="qrsec">
+      <div class="qrtabs">
+        <div class="qrtab a active" id="qrtab-a" onclick="switchQR('a')" id="qrteam-a">EQUIPO A</div>
+        <div class="qrtab b" id="qrtab-b" onclick="switchQR('b')" id="qrteam-b">EQUIPO B</div>
+      </div>
+      <div class="qrimg" id="qr-active" onclick="zoomQR()"><span>Cargando…</span></div>
+      <div class="qrurl" id="qrurl-active"></div>
+    </div>
+    <!-- hidden data -->
+    <div style="display:none">
+      <div id="qr-a"></div><div id="qr-b"></div>
+      <span id="qrurl-a"></span><span id="qrurl-b"></span>
+      <span id="qrteam-a">EQUIPO A</span><span id="qrteam-b">EQUIPO B</span>
+    </div>
+    <!-- QR zoom overlay -->
+    <div class="qrzoom" id="qrzoom" onclick="closeZoom()">
+      <img id="qrzoom-img" src="">
+      <div class="qrzoom-label" id="qrzoom-label"></div>
+      <div class="qrzoom-url" id="qrzoom-url"></div>
+    </div>
+    <div class="scount" id="scount">0 estudiantes</div>
+    <div class="ptitle">Estudiantes</div>
+    <div class="slist" id="slist"></div>
+  </div>
+
+  <div class="cpanel">
+    <div class="garea" id="garea">
+      <div class="qcard" id="qcard">
+        <div class="lcenter">
+          <div class="bigtitle">DUELO<br><span>DLA</span></div>
+          <div class="connbadge">Conectados: <span id="conn-count">0</span></div>
+          <button class="btn bgrn" id="btn-start" style="font-size:1rem;padding:.85rem 2.8rem">INICIAR DUELO ⚔</button>
+        </div>
+      </div>
+    </div>
+    <div class="abar" id="abar" style="display:none">
+      <button class="btn bgrn" id="btn-next">SIGUIENTE PREGUNTA →</button>
+      <button class="btn bskip" id="btn-skip">SALTAR</button>
+    </div>
+  </div>
+
+  <div class="rpanel">
+    <div class="ptitle" id="rpanel-title">En espera</div>
+    <div class="buzz-panel" id="buzz-panel">
+      <p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">
+        El panel de buzz aparecerá cuando haya una pregunta activa.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ANSWER OVERLAY -->
+<div class="aov" id="aov">
+  <div class="acrd">
+    <div class="ahdr"><span style="font-size:1.4rem">✅</span><span class="albl" style="margin-left:.45rem">RESPUESTA CORRECTA</span></div>
+    <div class="abdy">
+      <div class="aecho" id="aecho"></div>
+      <div class="aval" id="aval"></div>
+      <div class="aexp"><div class="axlbl">💡 Explicación</div><div class="axtxt" id="axtxt"></div></div>
+    </div>
+    <div class="aftr">
+      <button class="btn bdim" onclick="closeOverlay()">CERRAR</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+var socket = io();
+var SWATCHES = ['#1E90FF','#FF6B00','#00e5a0','#FFD700','#FF4D8F','#A855F7','#EF4444','#22D3EE','#F97316','#84CC16','#10B981','#FFFFFF'];
+var teams = { a:{name:'EQUIPO A',color:'#1E90FF'}, b:{name:'EQUIPO B',color:'#FF6B00'} };
+var pickerOpen = {a:false,b:false};
+var lastPhase = '';
+var lastBuzz = null;
+
+function G(id){ return document.getElementById(id); }
+function rgba(h,a){ var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16); return 'rgba('+r+','+g+','+b+','+a+')'; }
+
+// ── Color pickers ──────────────────────────────────────────────────────
+function buildPickers(){
+  ['a','b'].forEach(function(t){
+    var el=G('cpop-'+t);
+    el.innerHTML=SWATCHES.map(function(c){
+      return '<div class="csw'+(c===teams[t].color?' on':'')+'" style="background:'+c+'" data-c="'+c+'" data-t="'+t+'"></div>';
+    }).join('');
+    el.querySelectorAll('.csw').forEach(function(sw){
+      sw.addEventListener('click',function(){
+        teams[sw.dataset.t].color=sw.dataset.c;
+        el.querySelectorAll('.csw').forEach(function(s){s.classList.remove('on');});
+        sw.classList.add('on');
+        applyColors(); sendTeams();
+      });
+    });
+  });
+}
+function togPicker(t){
+  var o=t==='a'?'b':'a'; pickerOpen[o]=false; G('cpop-'+o).classList.remove('open');
+  pickerOpen[t]=!pickerOpen[t]; G('cpop-'+t).classList.toggle('open',pickerOpen[t]);
+}
+document.addEventListener('click',function(e){
+  ['a','b'].forEach(function(t){
+    var p=G('panel-'+t); if(p&&!p.contains(e.target)){pickerOpen[t]=false;G('cpop-'+t).classList.remove('open');}
+  });
+});
+function applyColors(){
+  var root=document.documentElement;
+  root.style.setProperty('--a',teams.a.color); root.style.setProperty('--ag',rgba(teams.a.color,.22));
+  root.style.setProperty('--b',teams.b.color); root.style.setProperty('--bg',rgba(teams.b.color,.22));
+  G('tname-a').style.color=teams.a.color; G('tname-b').style.color=teams.b.color;
+  G('ubtn-a').style.background=teams.a.color; G('ubtn-b').style.background=teams.b.color;
+  G('qrteam-a').textContent=teams.a.name; G('qrteam-b').textContent=teams.b.name;
+  if(typeof updateActiveQR==='function') updateActiveQR();
+}
+function onName(t){
+  var v=G('tname-'+t).value.toUpperCase(); G('tname-'+t).value=v;
+  teams[t].name=v||(t==='a'?'EQUIPO A':'EQUIPO B'); applyColors();
+}
+function sendTeams(){ socket.emit('prof:setTeams',{teams:teams}); }
+
+// ── Scores ─────────────────────────────────────────────────────────────
+function flashScore(t){
+  var el=G('snum-'+t);
+  el.style.transition='none'; el.style.transform='scale(1)'; void el.offsetWidth;
+  el.style.transition='transform .15s ease-out,text-shadow .15s ease-out';
+  el.style.transform='scale(1.7)'; el.style.textShadow='0 0 30px '+teams[t].color;
+  setTimeout(function(){el.style.transition='transform .3s ease,text-shadow .3s ease';el.style.transform='scale(1)';el.style.textShadow='';},350);
+}
+
+// ── Dots ───────────────────────────────────────────────────────────────
+var totalDots = 0;
+function buildDots(n){
+  if(n===totalDots) return;
+  totalDots=n;
+  var c=G('pdots'); c.innerHTML='';
+  for(var i=0;i<n;i++){var d=document.createElement('div');d.className='dot';d.id='dot-'+i;c.appendChild(d);}
+}
+function renderDots(results,gIdx){
+  if(!results) return;
+  results.forEach(function(r,i){
+    var d=G('dot-'+i); if(!d) return;
+    d.className='dot'; d.style.background='';
+    if(r==='a') d.style.background=teams.a.color;
+    else if(r==='b') d.style.background=teams.b.color;
+    else if(r==='skip') d.style.background='var(--mut)';
+    else if(i===gIdx) d.classList.add('cur');
+  });
+}
+
+// ── QR ─────────────────────────────────────────────────────────────────
+var activeQRTeam = 'a';
+function loadQRs(){
+  ['a','b'].forEach(function(t){
+    fetch('/qr/'+t).then(function(r){return r.json();}).then(function(d){
+      if(d.qr){var img=document.createElement('img');img.src=d.qr;G('qr-'+t).innerHTML='';G('qr-'+t).appendChild(img);}
+      G('qrurl-'+t).textContent=d.url;
+      if(t===activeQRTeam) updateActiveQR();
+    });
+  });
+}
+function switchQR(t){
+  activeQRTeam=t;
+  G('qrtab-a').classList.toggle('active',t==='a');
+  G('qrtab-b').classList.toggle('active',t==='b');
+  updateActiveQR();
+}
+function updateActiveQR(){
+  var t=activeQRTeam;
+  var src_el=G('qr-'+t).querySelector('img');
+  var active=G('qr-active');
+  active.innerHTML='';
+  if(src_el){var img=document.createElement('img');img.src=src_el.src;active.appendChild(img);}
+  else active.innerHTML='<span>Cargando…</span>';
+  G('qrurl-active').textContent=G('qrurl-'+t).textContent;
+  // update tab labels with team names
+  G('qrtab-a').textContent=teams.a.name;
+  G('qrtab-b').textContent=teams.b.name;
+}
+function zoomQR(){
+  var t=activeQRTeam;
+  var src_el=G('qr-'+t).querySelector('img');
+  if(!src_el) return;
+  G('qrzoom-img').src=src_el.src;
+  G('qrzoom-label').textContent=teams[t].name;
+  G('qrzoom-url').textContent=G('qrurl-'+t).textContent;
+  G('qrzoom').classList.add('on');
+}
+function closeZoom(){ G('qrzoom').classList.remove('on'); }
+function copyURL(t){ var u=G('qrurl-'+t).textContent; if(u&&navigator.clipboard) navigator.clipboard.writeText(u); }
+
+// ── Students ────────────────────────────────────────────────────────────
+socket.on('students',function(list){
+  var n=list.length;
+  G('scount').textContent=n+' estudiante'+(n!==1?'s':'')+' conectado'+(n!==1?'s':'');
+  G('conn-count').textContent=n;
+  list.sort(function(a,b){return a.team===b.team?0:a.team==='a'?-1:1;});
+  G('slist').innerHTML=list.map(function(s){
+    var rl=s.row?('<span style="font-size:.62rem;color:var(--mut);margin-left:.25rem">F'+s.row+'</span>'):'';
+    return '<div class="sitem"><div class="sdot '+s.team+'"></div><div class="sname" title="'+s.name+'">'+s.name+rl+'</div></div>';
+  }).join('');
+});
+
+// ── Main state ──────────────────────────────────────────────────────────
+socket.on('relayTick',function(secs){
+  updateRelayTimer(secs);
+});
+
+socket.on('relayEnd',function(data){
+  // Stop any local display
+  var timerEl=document.getElementById('relay-timer-prof');
+  if(timerEl) timerEl.style.color='var(--red)';
+  // Restore buttons
+  G('btn-next').style.display='';
+  G('btn-next').style.cssText='';
+  G('btn-next').textContent='SIGUIENTE PREGUNTA →';
+  G('btn-skip').textContent='SALTAR';
+  G('btn-skip').style.cssText='';
+  // Show winner screen in qcard
+  showRelayResults(data);
+});
+
+socket.on('state',function(s){
+  if(s.teams){
+    if(document.activeElement!==G('tname-a')) G('tname-a').value=s.teams.a.name;
+    if(document.activeElement!==G('tname-b')) G('tname-b').value=s.teams.b.name;
+  }
+  G('snum-a').textContent=s.scores.a; G('snum-b').textContent=s.scores.b;
+
+  // Dots
+  if(s.dotResults){ buildDots(s.dotResults.length); }
+  var gIdx=-1;
+  if(s.qIdx>=0){
+    var RLENS=[10,8,6,4]; var g=0;
+    for(var i=0;i<s.roundIdx;i++) g+=RLENS[i]||0;
+    gIdx=g+s.qIdx;
+  }
+  renderDots(s.dotResults,gIdx);
+
+  G('abar').style.display='flex';
+
+  if(s.phase==='lobby'||s.phase==='roundbanner'){
+    renderBanner(s);
+  } else if(s.phase==='question'){
+    renderQuestion(s);
+    renderBuzzPanel(s.buzz, s.question);
+  } else if(s.phase==='reveal'){
+    if(lastPhase!=='reveal') showAnswer(s.question);
+    renderBuzzPanel(null, null);
+  } else if(s.phase==='end-duelo'){
+    renderEndDuelo(s.scores);
+  } else if(s.phase==='relay-intro'){
+    renderRelayIntro();
+  } else if(s.phase==='relay'){
+    if(lastPhase!=='relay') renderRelayActive();
+    if(typeof s.relaySecsLeft==='number') updateRelayTimer(s.relaySecsLeft);
+  } else if(s.phase==='relay-end'){
+    // handled by relayEnd event
+  }
+  lastPhase=s.phase;
+});
+
+function renderBanner(s){
+  G('garea').className='garea';
+  G('rpanel-title').textContent='En espera';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">El panel de buzz aparecerá aquí.</p>';
+  var RTITLES=['Verdadero y Falso','Identificadores y Tipos de Dato','Expresiones y Jerarquía','Análisis y Pseudocódigo'];
+  var RPTS=[1,1,1,2]; var RLENS=[10,8,6,4];
+  var ri=s.roundIdx||0;
+  var isFirst=(s.qIdx===-1&&ri===0&&s.phase==='lobby');
+  if(isFirst){
+    G('qcard').innerHTML='<div class="lcenter"><div class="bigtitle">DUELO<br><span>DLA</span></div><div class="connbadge">Conectados: <span id="conn-count">0</span></div><button class="btn bgrn" id="btn-start" style="font-size:1rem;padding:.85rem 2.8rem">INICIAR DUELO ⚔</button></div>';
+    G('btn-start').addEventListener('click',function(){socket.emit('prof:nextQuestion');});
+    G('abar').style.display='none';
+    return;
+  }
+  if(ri>=4){renderEnd(s.scores);return;}
+  G('qcard').innerHTML='<div class="rbanner"><div class="rnum">RONDA '+(ri+1)+'</div><div class="rtitle">'+(RTITLES[ri]||'')+'</div><div class="rpts">'+RLENS[ri]+' preguntas · '+RPTS[ri]+' pt c/u</div></div>';
+  G('btn-next').textContent='COMENZAR RONDA '+(ri+1)+' →';
+  G('rind').textContent='Ronda '+(ri+1)+' · '+(RTITLES[ri]||'');
+}
+
+function renderQuestion(s){
+  var q=s.question; if(!q) return;
+  G('garea').className='garea t'+q.t;
+  G('rind').textContent='Ronda '+q.rondaNum+' · '+q.rondaTitle;
+  var main=q.text,mono='';
+  if(q.mono&&q.text.indexOf('\n\n')!==-1){var p=q.text.split('\n\n');main=p[0];mono=p.slice(1).join('\n');}
+  var opts='';
+  if(q.opts&&q.opts.length){
+    opts='<div class="optg">'+q.opts.map(function(op,i){
+      return '<div class="opt"><div class="oltr" style="background:'+(q.t==='a'?teams.a.color:teams.b.color)+'">'+String.fromCharCode(65+i)+'</div><div class="otxt">'+op+'</div></div>';
+    }).join('')+'</div>';
+  }
+  G('qcard').innerHTML=
+    '<div class="tchip '+q.t+'"><div class="tdot"></div>TURNO '+teams[q.t].name+'</div>'+
+    '<div class="qmeta"><span class="qtema">'+q.tema+'</span><span class="qptsb">'+q.pts+' pt'+(q.pts>1?'s':'')+'</span></div>'+
+    '<div class="qbox '+q.t+'"><div class="qtxt">'+main+'</div>'+(mono?'<div class="qmono">'+mono+'</div>':'')+' </div>'+
+    opts;
+  G('btn-next').textContent='SIGUIENTE PREGUNTA →';
+}
+
+// ── Buzz panel ──────────────────────────────────────────────────────────
+function renderBuzzPanel(buzz,q){
+  var panel=G('buzz-panel');
+  if(!buzz||!q){ panel.innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">Esperando pregunta…</p>'; G('rpanel-title').textContent='Buzz'; return; }
+
+  G('rpanel-title').textContent='🔔 Buzz';
+  var html='';
+
+  if(buzz.buzzed){
+    // Someone buzzed — show their name + correct/incorrect buttons
+    html+=
+      '<div class="buzzed-display">'+
+        '<div class="buzzed-name">'+buzz.buzzed.name+'</div>'+
+        '<div class="buzzed-team '+buzz.buzzed.team+'">'+teams[buzz.buzzed.team].name+'</div>'+
+      '</div>'+
+      '<div class="verdict-btns">'+
+        '<button class="vbtn correct" id="vbtn-ok">✅ CORRECTO</button>'+
+        '<button class="vbtn incorrect" id="vbtn-bad">❌ INCORRECTO</button>'+
+      '</div>';
+  } else if(buzz.active){
+    // Open for buzzing
+    var statusTxt='';
+    if(buzz.lockTeam){
+      var otherName=teams[buzz.lockTeam==='a'?'b':'a'].name;
+      statusTxt='⏳ Turno de robo: '+otherName;
+      html+='<div class="buzz-badge open">'+statusTxt+'</div>';
+      if(buzz.countdown>0){
+        html+='<div class="cdown-wrap">'+
+          '<div class="cdown-label">Tiempo para robar</div>'+
+          '<div class="cdown-num'+(buzz.countdown<=3?' urgent':'')+'">'+buzz.countdown+'</div>'+
+          '<div class="cdown-msg">Si nadie responde, vuelve el equipo original</div>'+
+        '</div>';
+      }
+    } else {
+      html+='<div class="buzz-badge open">🟢 Esperando que alguien levante la mano…</div>';
+      if(buzz.countdown>0){
+        html+='<div class="cdown-wrap">'+
+          '<div class="cdown-label">Tiempo restante</div>'+
+          '<div class="cdown-num'+(buzz.countdown<=3?' urgent':'')+'">'+buzz.countdown+'</div>'+
+        '</div>';
+      }
+    }
+  } else {
+    html+='<div class="buzz-badge done">Ronda de buzz cerrada</div>';
+  }
+
+  // Failed teams
+  if(buzz.failed&&buzz.failed.length){
+    html+='<div class="failed-list">Fallaron: '+buzz.failed.map(function(t){return teams[t].name;}).join(', ')+'</div>';
+  }
+
+  // Manual controls
+  html+='<div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.5rem">'+
+    '<button class="btn bdim" id="bbtn-open" style="font-size:.78rem">🔓 Reabrir buzz</button>'+
+  '</div>';
+
+  panel.innerHTML=html;
+
+  // Wire buttons
+  var vok=G('vbtn-ok'), vbad=G('vbtn-bad'), bopen=G('bbtn-open');
+  if(vok) vok.addEventListener('click',function(){ socket.emit('prof:correct'); });
+  if(vbad) vbad.addEventListener('click',function(){ socket.emit('prof:incorrect'); });
+  if(bopen) bopen.addEventListener('click',function(){ socket.emit('prof:openBuzz'); });
+}
+
+// ── Answer overlay ──────────────────────────────────────────────────────
+function showAnswer(q){
+  if(!q) return;
+  G('aecho').textContent=q.text.length>80?q.text.substring(0,80)+'…':q.text;
+  G('aval').textContent=q.ans; G('axtxt').textContent=q.exp;
+  G('aov').classList.add('on');
+}
+function closeOverlay(){ G('aov').classList.remove('on'); }
+
+// ── End screen ──────────────────────────────────────────────────────────
+function renderEnd(scores){
+  G('garea').className='garea';
+  G('rpanel-title').textContent='Fin';
+  var w=scores.a>scores.b?'a':scores.b>scores.a?'b':'draw';
+  var msg=w==='draw'?'🤝 EMPATE':'🏆 GANA '+teams[w].name;
+  G('qcard').innerHTML='<div class="lcenter">'+
+    '<div class="bigtitle" style="color:var(--gld)">FIN DEL<br>DUELO</div>'+
+    '<div style="display:flex;gap:2rem;align-items:center">'+
+      '<div style="text-align:center"><div style="font-family:Bebas Neue,sans-serif;font-size:.95rem;color:var(--a)">'+teams.a.name+'</div><div style="font-family:Bebas Neue,sans-serif;font-size:5rem;color:var(--a)">'+scores.a+'</div></div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:var(--gld)">VS</div>'+
+      '<div style="text-align:center"><div style="font-family:Bebas Neue,sans-serif;font-size:.95rem;color:var(--b)">'+teams.b.name+'</div><div style="font-family:Bebas Neue,sans-serif;font-size:5rem;color:var(--b)">'+scores.b+'</div></div>'+
+    '</div>'+
+    '<div style="font-family:Bebas Neue,sans-serif;font-size:1.4rem;padding:.45rem 1.8rem;border-radius:50px;background:rgba(255,215,0,.1);color:var(--gld);border:2px solid var(--gld)">'+msg+'</div>'+
+    '</div>';
+  confetti();
+}
+
+// ── Action bar buttons ──────────────────────────────────────────────────
+G('btn-next').addEventListener('click',function(){
+  if(lastPhase==='question')        socket.emit('prof:showAnswer');
+  else if(lastPhase==='end-duelo')  socket.emit('prof:goRelayIntro');
+  else if(lastPhase==='relay-intro') socket.emit('prof:startRelay');
+  else                               socket.emit('prof:nextQuestion');
+});
+G('btn-skip').addEventListener('click',function(){
+  if(lastPhase==='relay'){ socket.emit('prof:endRelay',{winner:calcRelayWinner()}); }
+  else { socket.emit('prof:skip'); }
+});
+G('ubtn-a').addEventListener('click',function(){socket.emit('prof:addScore',{team:'a',delta:1});flashScore('a');});
+G('dbtn-a').addEventListener('click',function(){socket.emit('prof:addScore',{team:'a',delta:-1});});
+G('ubtn-b').addEventListener('click',function(){socket.emit('prof:addScore',{team:'b',delta:1});flashScore('b');});
+G('dbtn-b').addEventListener('click',function(){socket.emit('prof:addScore',{team:'b',delta:-1});});
+
+// ── Confetti ────────────────────────────────────────────────────────────
+function renderEndDuelo(scores){
+  G('garea').className='garea';
+  G('rpanel-title').textContent='Fin del Duelo';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">Duelo terminado.<br>Presiona CONTINUAR AL RELAY para la segunda parte.</p>';
+  var w=scores.a>scores.b?'a':scores.b>scores.a?'b':'draw';
+  var wmsg=w==='draw'?'🤝 EMPATE':'🏆 GANA '+teams[w].name;
+  G('qcard').innerHTML='<div class="lcenter">'+
+    '<div class="bigtitle" style="color:var(--gld)">FIN DEL<br>DUELO</div>'+
+    '<div style="display:flex;gap:2rem;align-items:center;margin:1rem 0">'+
+      '<div style="text-align:center"><div style="font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--a)">'+teams.a.name+'</div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:4.5rem;color:var(--a)">'+scores.a+'</div></div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:var(--gld)">VS</div>'+
+      '<div style="text-align:center"><div style="font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--b)">'+teams.b.name+'</div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:4.5rem;color:var(--b)">'+scores.b+'</div></div>'+
+    '</div>'+
+    '<div style="font-family:Bebas Neue,sans-serif;font-size:1.3rem;padding:.4rem 1.6rem;border-radius:50px;background:rgba(255,215,0,.1);color:var(--gld);border:2px solid var(--gld);margin-bottom:1.5rem">'+wmsg+'</div>'+
+    '</div>';
+  G('btn-next').textContent='🏃 CONTINUAR AL RELAY →';
+  G('btn-next').style.display='';
+  G('btn-skip').textContent='SALTAR';
+  G('btn-skip').style.cssText='';
+  G('abar').style.display='flex';
+  confetti();
+}
+
+function renderRelayIntro(){
+  G('garea').className='garea';
+  G('rpanel-title').textContent='🏃 Relay';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">Presiona INICIAR para comenzar el countdown de 10 minutos.</p>';
+  G('qcard').innerHTML='<div class="lcenter">'+
+    '<div class="bigtitle" style="color:var(--grn)">🏃 RELAY</div>'+
+    '<div style="font-size:.95rem;color:var(--mut);max-width:500px;line-height:1.7;margin:.5rem 0 1rem">'+
+      '<strong style="color:var(--wht)">6 filas · 6 problemas · 10 minutos</strong><br>'+
+      'Los estudiantes ya ven su problema en el celular.<br>'+
+      '<strong style="color:var(--a)">Filas 1–3 → '+teams.a.name+'</strong> &nbsp;|&nbsp; '+
+      '<strong style="color:var(--b)">Filas 4–6 → '+teams.b.name+'</strong>'+
+    '</div>'+
+    '</div>';
+  G('btn-next').textContent='⏱ INICIAR RELAY (10 MIN)';
+  G('btn-next').style.cssText='background:var(--grn);color:var(--dark)';
+  G('btn-next').style.display='';
+  G('abar').style.display='flex';
+}
+
+function showRelayResults(data){
+  var winner = data && data.winner ? data.winner : calcRelayWinner();
+  var ta = rowScores.a[0]+rowScores.a[1]+rowScores.a[2];
+  var tb = rowScores.b[0]+rowScores.b[1]+rowScores.b[2];
+  var winnerName = winner==='draw' ? 'EMPATE' : teams[winner].name;
+  var winnerColor = winner==='a' ? 'var(--a)' : winner==='b' ? 'var(--b)' : 'var(--gld)';
+  var rowNamesA=['Fila 1','Fila 2','Fila 3'], rowNamesB=['Fila 4','Fila 5','Fila 6'];
+
+  // Build winner rows table
+  var tableHTML='<table style="width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.82rem">';
+  tableHTML+='<tr><th style="text-align:left;padding:.3rem .5rem;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Equipo</th>'+
+    '<th style="text-align:left;padding:.3rem .5rem;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Fila</th>'+
+    '<th style="text-align:right;padding:.3rem .5rem;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Pts</th></tr>';
+  for(var i=0;i<3;i++){
+    var bg=rowScores.a[i]>0?'rgba(30,144,255,.08)':'transparent';
+    tableHTML+='<tr style="background:'+bg+'">'+
+      '<td style="padding:.3rem .5rem;color:var(--a);font-weight:700">'+teams.a.name+'</td>'+
+      '<td style="padding:.3rem .5rem">'+rowNamesA[i]+'</td>'+
+      '<td style="padding:.3rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--a)">'+rowScores.a[i]+'</td>'+
+    '</tr>';
+  }
+  for(var j=0;j<3;j++){
+    var bg2=rowScores.b[j]>0?'rgba(255,107,0,.08)':'transparent';
+    tableHTML+='<tr style="background:'+bg2+'">'+
+      '<td style="padding:.3rem .5rem;color:var(--b);font-weight:700">'+teams.b.name+'</td>'+
+      '<td style="padding:.3rem .5rem">'+rowNamesB[j]+'</td>'+
+      '<td style="padding:.3rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--b)">'+rowScores.b[j]+'</td>'+
+    '</tr>';
+  }
+  tableHTML+='<tr style="border-top:1px solid var(--bdr)">'+
+    '<td colspan="2" style="padding:.35rem .5rem;font-weight:700;color:var(--a)">TOTAL '+teams.a.name+'</td>'+
+    '<td style="padding:.35rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1.1rem;color:var(--a)">'+ta+'</td></tr>';
+  tableHTML+='<tr><td colspan="2" style="padding:.35rem .5rem;font-weight:700;color:var(--b)">TOTAL '+teams.b.name+'</td>'+
+    '<td style="padding:.35rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1.1rem;color:var(--b)">'+tb+'</td></tr>';
+  tableHTML+='</table>';
+
+  G('qcard').innerHTML='<div style="padding:1.25rem;max-width:700px;margin:0 auto">'+
+    '<div style="font-family:Bebas Neue,sans-serif;font-size:2.5rem;letter-spacing:.1em;color:'+winnerColor+';text-align:center;margin-bottom:.25rem">'+
+      (winner==='draw'?'🤝 EMPATE':'🏆 GANA '+winnerName)+
+    '</div>'+
+    (winner!=='draw'?'<p style="font-size:.85rem;color:var(--mut);text-align:center;margin-bottom:.75rem">Los estudiantes del '+winnerName+' tienen +5 pts en el examen del viernes</p>':'<p style="font-size:.85rem;color:var(--mut);text-align:center;margin-bottom:.75rem">Puntos extra a criterio del profesor</p>')+
+    tableHTML+
+    '<div style="display:flex;gap:.65rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap">'+
+      '<button onclick="downloadCSV(&quot;'+winner+'&quot;)" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.86rem;padding:.65rem 1.4rem;border-radius:50px;border:none;cursor:pointer;background:var(--grn);color:var(--dark)">📥 Descargar lista '+( winner==='draw'?'completa':'ganadores')+' (.csv)</button>'+
+    '</div>'+
+  '</div>';
+
+  G('rpanel-title').textContent='✅ Relay terminado';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">Relay completado.</p>';
+  G('abar').style.display='none';
+  confetti();
+}
+
+function downloadCSV(winnerTeam){
+  // Collect student names from the student list panel
+  var items = G('slist').querySelectorAll('.sitem');
+  var rows = [['Nombre','Equipo','Fila','Ganador']];
+  items.forEach(function(item){
+    var nameEl = item.querySelector('.sname');
+    if(!nameEl) return;
+    var fullText = nameEl.getAttribute('title') || nameEl.textContent;
+    // Extract row label if present (e.g. "Juan Pérez F1")
+    var rowLabel = nameEl.querySelector('span') ? nameEl.querySelector('span').textContent.replace('F','Fila ') : '';
+    var nameTxt = fullText.trim();
+    var teamDot = item.querySelector('.sdot');
+    var team = teamDot ? (teamDot.classList.contains('a') ? teams.a.name : teams.b.name) : '';
+    var teamKey = teamDot ? (teamDot.classList.contains('a') ? 'a' : 'b') : '';
+    var isWinner = winnerTeam==='all' || teamKey===winnerTeam;
+    if(isWinner || winnerTeam==='all'){
+      rows.push([nameTxt, team, rowLabel, isWinner?'Sí':'No']);
+    }
+  });
+  if(rows.length<=1){
+    alert('No hay estudiantes registrados. Asegúrate de que los estudiantes se hayan conectado antes del Relay.');
+    return;
+  }
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'ganadores_relay_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function calcRelayWinner(){
+  var ta=document.getElementById('rtb-total-a'), tb=document.getElementById('rtb-total-b');
+  if(!ta||!tb) return 'draw';
+  var a=parseInt(ta.textContent)||0, b=parseInt(tb.textContent)||0;
+  if(a>b) return 'a'; if(b>a) return 'b'; return 'draw';
+}
+
+function renderRelayActive(){
+  G('game-area').className='garea';
+  G('rpanel-title').textContent='🏃 Relay activo';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">El Relay está en curso.<br>Asigna puntos por fila cuando terminen.</p>';
+  G('qcard').innerHTML='<div class="rbanner"><div class="rnum" style="color:var(--grn)">RELAY</div><div class="rtitle">Los estudiantes están resolviendo sus problemas</div><div class="rpts" id="relay-timer-prof">10:00</div></div>';
+  G('btn-next').style.display='none';
+  G('btn-skip').textContent='FIN DEL RELAY →';
+  G('btn-skip').style.background='var(--red)';
+  G('btn-skip').style.color='#fff';
+  G('abar').style.display='flex';
+}
+
+function updateRelayTimer(secs){
+  var el=document.getElementById('relay-timer-prof'); if(!el) return;
+  var m=Math.floor(secs/60),s=secs%60;
+  el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(secs<=60) el.style.color='var(--red)';
+}
+
+function renderEndDuelo(scores){
+  G('garea').className='garea';
+  G('rpanel-title').textContent='Fin del Duelo';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">Duelo terminado.<br>Presiona CONTINUAR AL RELAY para la segunda parte.</p>';
+  var w=scores.a>scores.b?'a':scores.b>scores.a?'b':'draw';
+  var wmsg=w==='draw'?'🤝 EMPATE':'🏆 GANA '+teams[w].name;
+  G('qcard').innerHTML='<div class="lcenter">'+
+    '<div class="bigtitle" style="color:var(--gld)">FIN DEL<br>DUELO</div>'+
+    '<div style="display:flex;gap:2rem;align-items:center;margin:1rem 0">'+
+      '<div style="text-align:center"><div style="font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--a)">'+teams.a.name+'</div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:4.5rem;color:var(--a)">'+scores.a+'</div></div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:var(--gld)">VS</div>'+
+      '<div style="text-align:center"><div style="font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--b)">'+teams.b.name+'</div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:4.5rem;color:var(--b)">'+scores.b+'</div></div>'+
+    '</div>'+
+    '<div style="font-family:Bebas Neue,sans-serif;font-size:1.3rem;padding:.4rem 1.6rem;border-radius:50px;background:rgba(255,215,0,.1);color:var(--gld);border:2px solid var(--gld);margin-bottom:1.5rem">'+wmsg+'</div>'+
+    '</div>';
+  G('btn-next').textContent='🏃 CONTINUAR AL RELAY →';
+  G('btn-next').style.display='';
+  G('btn-skip').textContent='SALTAR';
+  G('btn-skip').style.cssText='';
+  G('abar').style.display='flex';
+  confetti();
+}
+
+function renderRelayIntro(){
+  G('garea').className='garea';
+  G('rpanel-title').textContent='🏃 Relay';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">Presiona INICIAR para comenzar el countdown de 10 minutos.</p>';
+  G('qcard').innerHTML='<div class="lcenter">'+
+    '<div class="bigtitle" style="color:var(--grn)">🏃 RELAY</div>'+
+    '<div style="font-size:.95rem;color:var(--mut);max-width:500px;line-height:1.7;margin:.5rem 0 1rem">'+
+      '<strong style="color:var(--wht)">6 filas · 6 problemas · 10 minutos</strong><br>'+
+      'Los estudiantes ya ven su problema en el celular.<br>'+
+      '<strong style="color:var(--a)">Filas 1–3 → '+teams.a.name+'</strong> &nbsp;|&nbsp; '+
+      '<strong style="color:var(--b)">Filas 4–6 → '+teams.b.name+'</strong>'+
+    '</div>'+
+    '</div>';
+  G('btn-next').textContent='⏱ INICIAR RELAY (10 MIN)';
+  G('btn-next').style.cssText='background:var(--grn);color:var(--dark)';
+  G('btn-next').style.display='';
+  G('abar').style.display='flex';
+}
+
+function showRelayResults(data){
+  var winner = data && data.winner ? data.winner : calcRelayWinner();
+  var ta = rowScores.a[0]+rowScores.a[1]+rowScores.a[2];
+  var tb = rowScores.b[0]+rowScores.b[1]+rowScores.b[2];
+  var winnerName = winner==='draw' ? 'EMPATE' : teams[winner].name;
+  var winnerColor = winner==='a' ? 'var(--a)' : winner==='b' ? 'var(--b)' : 'var(--gld)';
+  var rowNamesA=['Fila 1','Fila 2','Fila 3'], rowNamesB=['Fila 4','Fila 5','Fila 6'];
+
+  // Build winner rows table
+  var tableHTML='<table style="width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.82rem">';
+  tableHTML+='<tr><th style="text-align:left;padding:.3rem .5rem;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Equipo</th>'+
+    '<th style="text-align:left;padding:.3rem .5rem;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Fila</th>'+
+    '<th style="text-align:right;padding:.3rem .5rem;color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em">Pts</th></tr>';
+  for(var i=0;i<3;i++){
+    var bg=rowScores.a[i]>0?'rgba(30,144,255,.08)':'transparent';
+    tableHTML+='<tr style="background:'+bg+'">'+
+      '<td style="padding:.3rem .5rem;color:var(--a);font-weight:700">'+teams.a.name+'</td>'+
+      '<td style="padding:.3rem .5rem">'+rowNamesA[i]+'</td>'+
+      '<td style="padding:.3rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--a)">'+rowScores.a[i]+'</td>'+
+    '</tr>';
+  }
+  for(var j=0;j<3;j++){
+    var bg2=rowScores.b[j]>0?'rgba(255,107,0,.08)':'transparent';
+    tableHTML+='<tr style="background:'+bg2+'">'+
+      '<td style="padding:.3rem .5rem;color:var(--b);font-weight:700">'+teams.b.name+'</td>'+
+      '<td style="padding:.3rem .5rem">'+rowNamesB[j]+'</td>'+
+      '<td style="padding:.3rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1rem;color:var(--b)">'+rowScores.b[j]+'</td>'+
+    '</tr>';
+  }
+  tableHTML+='<tr style="border-top:1px solid var(--bdr)">'+
+    '<td colspan="2" style="padding:.35rem .5rem;font-weight:700;color:var(--a)">TOTAL '+teams.a.name+'</td>'+
+    '<td style="padding:.35rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1.1rem;color:var(--a)">'+ta+'</td></tr>';
+  tableHTML+='<tr><td colspan="2" style="padding:.35rem .5rem;font-weight:700;color:var(--b)">TOTAL '+teams.b.name+'</td>'+
+    '<td style="padding:.35rem .5rem;text-align:right;font-family:Bebas Neue,sans-serif;font-size:1.1rem;color:var(--b)">'+tb+'</td></tr>';
+  tableHTML+='</table>';
+
+  G('qcard').innerHTML='<div style="padding:1.25rem;max-width:700px;margin:0 auto">'+
+    '<div style="font-family:Bebas Neue,sans-serif;font-size:2.5rem;letter-spacing:.1em;color:'+winnerColor+';text-align:center;margin-bottom:.25rem">'+
+      (winner==='draw'?'🤝 EMPATE':'🏆 GANA '+winnerName)+
+    '</div>'+
+    (winner!=='draw'?'<p style="font-size:.85rem;color:var(--mut);text-align:center;margin-bottom:.75rem">Los estudiantes del '+winnerName+' tienen +5 pts en el examen del viernes</p>':'<p style="font-size:.85rem;color:var(--mut);text-align:center;margin-bottom:.75rem">Puntos extra a criterio del profesor</p>')+
+    tableHTML+
+    '<div style="display:flex;gap:.65rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap">'+
+      '<button onclick="downloadCSV(&quot;'+winner+'&quot;)" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.86rem;padding:.65rem 1.4rem;border-radius:50px;border:none;cursor:pointer;background:var(--grn);color:var(--dark)">📥 Descargar lista '+( winner==='draw'?'completa':'ganadores')+' (.csv)</button>'+
+    '</div>'+
+  '</div>';
+
+  G('rpanel-title').textContent='✅ Relay terminado';
+  G('buzz-panel').innerHTML='<p style="font-size:.78rem;color:var(--mut);text-align:center;padding:.75rem">Relay completado.</p>';
+  G('abar').style.display='none';
+  confetti();
+}
+
+function downloadCSV(winnerTeam){
+  // Collect student names from the student list panel
+  var items = G('slist').querySelectorAll('.sitem');
+  var rows = [['Nombre','Equipo','Fila','Ganador']];
+  items.forEach(function(item){
+    var nameEl = item.querySelector('.sname');
+    if(!nameEl) return;
+    var fullText = nameEl.getAttribute('title') || nameEl.textContent;
+    // Extract row label if present (e.g. "Juan Pérez F1")
+    var rowLabel = nameEl.querySelector('span') ? nameEl.querySelector('span').textContent.replace('F','Fila ') : '';
+    var nameTxt = fullText.trim();
+    var teamDot = item.querySelector('.sdot');
+    var team = teamDot ? (teamDot.classList.contains('a') ? teams.a.name : teams.b.name) : '';
+    var teamKey = teamDot ? (teamDot.classList.contains('a') ? 'a' : 'b') : '';
+    var isWinner = winnerTeam==='all' || teamKey===winnerTeam;
+    if(isWinner || winnerTeam==='all'){
+      rows.push([nameTxt, team, rowLabel, isWinner?'Sí':'No']);
+    }
+  });
+  if(rows.length<=1){
+    alert('No hay estudiantes registrados. Asegúrate de que los estudiantes se hayan conectado antes del Relay.');
+    return;
+  }
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'ganadores_relay_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function calcRelayWinner(){
+  var a=rowScores.a[0]+rowScores.a[1]+rowScores.a[2];
+  var b=rowScores.b[0]+rowScores.b[1]+rowScores.b[2];
+  return a>b?'a':b>a?'b':'draw';
+}
+
+function renderRelayActive(){
+  G('garea').className='garea';
+  G('rpanel-title').textContent='🏃 Relay activo';
+  // Build row scoring panel in right panel
+  var rowHTML='<div style="padding:.6rem;display:flex;flex-direction:column;gap:.5rem">';
+  // Team A rows
+  rowHTML+='<div style="font-family:Bebas Neue,sans-serif;font-size:.8rem;letter-spacing:.1em;color:var(--a);margin-bottom:.2rem">'+teams.a.name+'</div>';
+  var rowNamesA=['Fila 1','Fila 2','Fila 3'], rowNamesB=['Fila 4','Fila 5','Fila 6'];
+  for(var i=0;i<3;i++){
+    rowHTML+='<div style="display:flex;align-items:center;justify-content:space-between;background:var(--su2);border-radius:8px;padding:.4rem .65rem">'+
+      '<span style="font-size:.8rem;font-weight:600">'+rowNamesA[i]+'</span>'+
+      '<div style="display:flex;align-items:center;gap:.3rem">'+
+        '<div style="display:flex;flex-direction:column;gap:2px">'+
+          '<button style="width:26px;height:20px;border:none;border-radius:4px;background:var(--a);color:#fff;font-size:.65rem;font-weight:700;cursor:pointer" onclick="addRowScore(&quot;a&quot;,'+i+',1)">＋</button>'+
+          '<button style="width:26px;height:20px;border:none;border-radius:4px;background:var(--mut);color:#fff;font-size:.65rem;font-weight:700;cursor:pointer;opacity:.7" onclick="addRowScore(&quot;a&quot;,'+i+',-1)">－</button>'+
+        '</div>'+
+        '<span style="font-family:Bebas Neue,sans-serif;font-size:1.3rem;color:var(--a);min-width:1.5ch;text-align:center" id="rpts-a-'+i+'">0</span>'+
+      '</div>'+
+    '</div>';
+  }
+  rowHTML+='<div style="font-family:Bebas Neue,sans-serif;font-size:.8rem;letter-spacing:.1em;color:var(--b);margin:0.3rem 0 .2rem">'+teams.b.name+'</div>';
+  for(var j=0;j<3;j++){
+    rowHTML+='<div style="display:flex;align-items:center;justify-content:space-between;background:var(--su2);border-radius:8px;padding:.4rem .65rem">'+
+      '<span style="font-size:.8rem;font-weight:600">'+rowNamesB[j]+'</span>'+
+      '<div style="display:flex;align-items:center;gap:.3rem">'+
+        '<div style="display:flex;flex-direction:column;gap:2px">'+
+          '<button style="width:26px;height:20px;border:none;border-radius:4px;background:var(--b);color:#fff;font-size:.65rem;font-weight:700;cursor:pointer" onclick="addRowScore(&quot;b&quot;,'+j+',1)">＋</button>'+
+          '<button style="width:26px;height:20px;border:none;border-radius:4px;background:var(--mut);color:#fff;font-size:.65rem;font-weight:700;cursor:pointer;opacity:.7" onclick="addRowScore(&quot;b&quot;,'+j+',-1)">－</button>'+
+        '</div>'+
+        '<span style="font-family:Bebas Neue,sans-serif;font-size:1.3rem;color:var(--b);min-width:1.5ch;text-align:center" id="rpts-b-'+j+'">0</span>'+
+      '</div>'+
+    '</div>';
+  }
+  // Totals
+  rowHTML+='<div style="display:flex;gap:.5rem;margin-top:.3rem">'+
+    '<div style="flex:1;background:rgba(30,144,255,.15);border:1px solid var(--a);border-radius:8px;padding:.5rem;text-align:center">'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:.8rem;color:var(--a)">'+teams.a.name+'</div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:var(--a)" id="relay-total-a">0</div>'+
+    '</div>'+
+    '<div style="flex:1;background:rgba(255,107,0,.15);border:1px solid var(--b);border-radius:8px;padding:.5rem;text-align:center">'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:.8rem;color:var(--b)">'+teams.b.name+'</div>'+
+      '<div style="font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:var(--b)" id="relay-total-b">0</div>'+
+    '</div>'+
+  '</div>';
+  rowHTML+='</div>';
+
+  G('buzz-panel').innerHTML=rowHTML;
+  G('rpanel-title').textContent='📊 Puntuación Relay';
+
+  G('qcard').innerHTML='<div class="rbanner">'+
+    '<div class="rnum" style="color:var(--grn)">🏃 RELAY</div>'+
+    '<div class="rtitle">Los estudiantes están resolviendo sus problemas</div>'+
+    '<div class="rpts" id="relay-timer-prof" style="font-size:1.5rem">10:00</div>'+
+    '<p style="font-size:.75rem;color:var(--mut);margin-top:.75rem">El botón FIN se activa cuando todas las filas tienen puntos</p>'+
+    '</div>';
+
+  G('btn-next').style.display='none';
+  G('btn-skip').textContent='⏹ FIN DEL RELAY';
+  G('btn-skip').style.cssText='background:var(--red);color:#fff;border:none;padding:.62rem 1.6rem';
+  G('abar').style.display='flex';
+
+  // Init row scores display
+  rowScores={a:[0,0,0],b:[0,0,0]};
+}
+
+// Row score management for relay
+var rowScores={a:[0,0,0],b:[0,0,0]};
+function addRowScore(team,idx,delta){
+  rowScores[team][idx]=Math.max(0,rowScores[team][idx]+delta);
+  var el=document.getElementById('rpts-'+team+'-'+idx);
+  if(el) el.textContent=rowScores[team][idx];
+  // update totals
+  var ta=rowScores.a[0]+rowScores.a[1]+rowScores.a[2];
+  var tb=rowScores.b[0]+rowScores.b[1]+rowScores.b[2];
+  var eta=document.getElementById('relay-total-a'), etb=document.getElementById('relay-total-b');
+  if(eta) eta.textContent=ta; if(etb) etb.textContent=tb;
+  // flash
+  if(delta>0){ var fel=document.getElementById('rpts-'+team+'-'+idx); if(fel){fel.style.transform='scale(1.6)';setTimeout(function(){fel.style.transform='';},300);}}
+}
+
+
+function confetti(){
+  var cols=[teams.a.color,teams.b.color,'#FFD700','#00e5a0','#f0f6ff'];
+  for(var i=0;i<80;i++){(function(idx){setTimeout(function(){
+    var el=document.createElement('div');el.className='cf';
+    el.style.cssText='left:'+Math.random()*100+'vw;background:'+cols[idx%cols.length]+';animation-duration:'+(2+Math.random()*3)+'s;transform:rotate('+Math.random()*360+'deg)';
+    document.body.appendChild(el);el.addEventListener('animationend',function(){el.remove();});
+  },idx*25);})(i);}
+}
+
+// ── Init ────────────────────────────────────────────────────────────────
+buildPickers(); applyColors(); loadQRs();
+</script>
+</body>
+</html>
